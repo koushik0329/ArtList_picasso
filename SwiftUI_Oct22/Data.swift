@@ -13,34 +13,29 @@ struct ArtSearchResponse: Decodable {
 
 struct ArtSearchItem: Decodable, Identifiable {
     let id: Int
-    let score: Double
     let title: String
     let apiLink: String
 
     enum CodingKeys: String, CodingKey {
         case id
-        case score = "_score"
         case title
         case apiLink = "api_link"
     }
 }
 
 struct ArtDetailResponse: Decodable {
-    let data: ArtDetailData
+    let data: ArtImageID
 }
 
-struct ArtDetailData: Decodable {
+struct ArtImageID: Decodable {
     let imageID: String?
 
     enum CodingKeys: String, CodingKey {
         case imageID = "image_id"
     }
+    
 }
 
-struct ArtworkDisplay: Identifiable {
-    let id: Int
-    let imageURL: String?
-}
 
 
 

@@ -1,37 +1,36 @@
 //
 //  ArtViewModel.swift
-//  SwiftUI_Oct22
+//  Picasso-SwiftUI
 //
-//  Created by Koushik Reddy Kambham on 10/22/25.
+//  Created by Koushik Reddy Kambham on 10/23/25.
 //
 
 import Combine
+import Foundation
 
 @MainActor
 class ArtViewModel: ObservableObject {
-    @Published var artworks: [ArtworkDisplay] = []
-    let networkObj: Network
-
+    
+    var networkObj: Network
+    @Published var artworks: [ArtSearchItem] = []
+    @Published var imageIDs: [ArtImageID] = []
+    
     init(networkObj: Network) {
         self.networkObj = networkObj
     }
-
+    
     func loadData() async {
-        guard let searchResponse: ArtSearchResponse = await networkObj.fetchData(urlString: Server.endPoint.rawValue) else {
-            print("No data")
-            return
+        if let searchResponse: ArtSearchResponse = await networkObj.fetchData(urlString: Server.endPoint.rawValue) {
+            self.artworks = searchResponse.data
+        } else {
+            print("Failed to fetch artworks list")
         }
-
-        var results: [ArtworkDisplay] = []
-
-        for item in searchResponse.data {
-            if let detail: ArtDetailResponse = await networkObj.fetchData(urlString: item.apiLink),
-               let imageID = detail.data.imageID {
-                let imageURL = "https://www.artic.edu/iiif/2/\(imageID)/full/843,/0/default.jpg"
-                results.append(ArtworkDisplay(id: item.id, imageURL: imageURL))
-            }
+    }
+    
+    func loadImageIDs() async {
+        for artwork in artworks {
+            let imageData = await networkObj.fetchImageData(url: artwork.apiLink)
+            self.imageIDs.append(imageData)
         }
-
-        self.artworks = results
     }
 }

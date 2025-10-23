@@ -5,10 +5,11 @@
 //  Created by Koushik Reddy Kambham on 10/22/25.
 //
 
-import Foundation
+import SwiftUI
 
 protocol Network {
     func fetchData<T: Decodable>(urlString: String) async -> T?
+    func fetchImageData(url: String) async -> ArtImageID
 }
 
 class NetworkManager : Network {
@@ -31,4 +32,21 @@ class NetworkManager : Network {
             return nil
         }
     }
+    
+    func fetchImageData(url: String) async -> ArtImageID {
+            guard let url = URL(string: url) else {
+                print("Invalid URL")
+                return ArtImageID(imageID: "")
+            }
+            do {
+                let (data, _) = try await URLSession.shared.data(from: url)
+                let decoder = JSONDecoder()
+                let fetchedData = try decoder.decode(ArtDetailResponse.self, from: data)
+                return fetchedData.data
+            }
+            catch {
+                print("Error fetching/parsing the data")
+                return ArtImageID(imageID: "")
+            }
+        }
 }
