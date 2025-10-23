@@ -24,23 +24,11 @@ class ArtViewModel: ObservableObject {
 
         var results: [ArtworkDisplay] = []
 
-        await withTaskGroup(of: ArtworkDisplay?.self) { group in
-            for item in searchResponse.data {
-                group.addTask {
-                    if let detail: ArtDetailResponse = await NetworkManager.shared.fetchData(urlString: item.apiLink),
-                       let imageID = detail.data.imageID {
-                        let imageURL = "https://www.artic.edu/iiif/2/\(imageID)/full/843,/0/default.jpg"
-                        return ArtworkDisplay(id: item.id, score: item.score, title: item.title, imageURL: imageURL)
-                    } else {
-                        return ArtworkDisplay(id: item.id, score: item.score, title: item.title, imageURL: nil)
-                    }
-                }
-            }
-
-            for await result in group {
-                if let artwork = result {
-                    results.append(artwork)
-                }
+        for item in searchResponse.data {
+            if let detail: ArtDetailResponse = await networkObj.fetchData(urlString: item.apiLink),
+               let imageID = detail.data.imageID {
+                let imageURL = "https://www.artic.edu/iiif/2/\(imageID)/full/843,/0/default.jpg"
+                results.append(ArtworkDisplay(id: item.id, imageURL: imageURL))
             }
         }
 

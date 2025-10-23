@@ -3,61 +3,37 @@ import SwiftUI
 struct ArtView: View {
     @ObservedObject var viewModel: ArtViewModel
 
+    private let columns: [GridItem] = [
+        GridItem(.flexible(), spacing: 2),
+        GridItem(.flexible(), spacing: 2)
+    ]
+
     var body: some View {
         NavigationView {
-            List(viewModel.artworks) { artwork in
-                RowView(
-                    id: artwork.id,
-                    score: artwork.score,
-                    title: artwork.title,
-                    imageURL: artwork.imageURL
-                )
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 2) {
+                    ForEach(viewModel.artworks) { artwork in
+                        if let imageURL = artwork.imageURL, let url = URL(string: imageURL) {
+                            AsyncImage(url: url) { image in
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(minWidth: 0, maxWidth: .infinity)
+                                    .frame(height: 200)
+                                    .clipped()
+                            } placeholder: {
+                                ProgressView()
+                                    .frame(height: 150)
+                            }
+                        }
+                    }
+                }
             }
-            .navigationTitle("Artworks")
+            .navigationTitle("Picasso Artworks")
             .task {
                 await viewModel.loadData()
             }
         }
-    }
-}
-
-struct RowView: View {
-    let id: Int
-    let score: Double
-    let title: String
-    let imageURL: String?
-
-    var body: some View {
-        VStack(alignment: .leading) {
-            if let imageURL = imageURL, let url = URL(string: imageURL) {
-                AsyncImage(url: url) { image in
-                    image
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .cornerRadius(8)
-                } placeholder: {
-                    ProgressView()
-                    .frame(height: 200)
-                }
-                .frame(height: 200)
-            } else {
-                Image(systemName: "photo")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(height: 200)
-                    .foregroundColor(.gray)
-            }
-
-            Text(title)
-                .font(.headline)
-
-            Text("ID: \(id)")
-                .font(.subheadline)
-
-            Text("Score: \(score, specifier: "%.2f")")
-                .font(.subheadline)
-        }
-        .padding(.vertical, 8)
     }
 }
 

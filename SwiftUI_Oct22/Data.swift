@@ -39,9 +39,8 @@ struct ArtDetailData: Decodable {
 
 struct ArtworkDisplay: Identifiable {
     let id: Int
-    let score: Double
-    let title: String
     let imageURL: String?
 }
+
 
 
